@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reproduction"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "cupy>=14.2.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[GPU]
+use_GPU=true
+
+
+[MNIST]
+batch_size=32
+
+
+[organization]
+punish=0.01
+upload_delta_threshold=1.8    # 新增：变化量阈值，Δ 小于它就不上传
+
+
+[training]
+patience = 5          # 验证损失连续 5 轮没改善就停
+min_delta = 0.001     # 改善小于这个值不算"改善"，避免噪声误触发
+monitor = "val_loss"  # 监控指标：val_loss 或 val_acc
+max_rounds = 30       # 早停的轮数上限，防止 while 循环永不退出
+val_ratio = 0.2       # 从 t10k 切给早停用的验证集比例（与训练零重叠）
+seed = 0              # 验证/测试切分的随机种子，保证可复现
+cache_name = "simple_model.pkl"  # 最佳参数快照文件名
+eval_batch_size = 256 # 评测时每批样本数
